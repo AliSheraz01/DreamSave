@@ -13,18 +13,29 @@ import {
   Plane, 
   Shield, 
   Lock, 
-  CheckCircle, 
+  CheckCircle2, 
   ExternalLink,
-  ChevronRight,
-  Sparkles
+  Plus,
+  Coins,
+  ChevronRight
 } from 'lucide-react';
 import { AuthModal } from '../components/auth/AuthModal';
+import { AboutModal, SecurityModal, PricingModal, VideoDemoModal } from '../components/common/InfoModals';
+import { TrustConfirmationModal } from '../components/common/TrustConfirmationModal';
 import { useApp } from '../context/AppContext';
 
 export const LandingPage: React.FC = () => {
   const navigate = useNavigate();
-  const { user } = useApp();
+  const { user, circles } = useApp();
+
   const [showAuthModal, setShowAuthModal] = useState(false);
+  const [showAboutModal, setShowAboutModal] = useState(false);
+  const [showSecurityModal, setShowSecurityModal] = useState(false);
+  const [showPricingModal, setShowPricingModal] = useState(false);
+  const [showVideoModal, setShowVideoModal] = useState(false);
+  const [showPayModal, setShowPayModal] = useState(false);
+
+  const sampleCircle = circles[0];
 
   const handleStart = () => {
     if (user) {
@@ -35,7 +46,7 @@ export const LandingPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-ivory-100 text-dark-900 selection:bg-brand-100 font-sans">
+    <div className="min-h-screen bg-[#FAF8F5] text-dark-900 selection:bg-brand-100 font-sans">
       {/* Top Header Navbar */}
       <nav className="max-w-7xl mx-auto px-6 py-5 flex items-center justify-between">
         <div className="flex items-center gap-8">
@@ -43,19 +54,19 @@ export const LandingPage: React.FC = () => {
             <img src="/logo.svg" alt="DreamSave Logo" className="h-9 w-auto" />
           </div>
 
-          <div className="hidden lg:flex items-center gap-6 text-xs font-semibold text-gray-600">
+          <div className="hidden lg:flex items-center gap-7 text-xs font-semibold text-gray-600">
             <a href="#features" className="hover:text-dark-900 transition-colors">Features</a>
             <a href="#how-it-works" className="hover:text-dark-900 transition-colors">How It Works</a>
-            <a href="#security" className="hover:text-dark-900 transition-colors">Security</a>
-            <a href="#pricing" className="hover:text-dark-900 transition-colors">Pricing</a>
-            <a href="#about" className="hover:text-dark-900 transition-colors">About</a>
+            <button onClick={() => setShowSecurityModal(true)} className="hover:text-dark-900 transition-colors">Security</button>
+            <button onClick={() => setShowPricingModal(true)} className="hover:text-dark-900 transition-colors">Pricing</button>
+            <button onClick={() => setShowAboutModal(true)} className="hover:text-dark-900 transition-colors">About</button>
           </div>
         </div>
 
         <div className="flex items-center gap-3">
           <button
             onClick={handleStart}
-            className="text-xs font-bold text-dark-800 hover:text-dark-900 px-4 py-2 transition-colors"
+            className="text-xs font-bold text-dark-800 hover:text-dark-900 px-4 py-2 bg-ivory-200 hover:bg-ivory-300 rounded-full border border-ivory-400 transition-colors"
           >
             Log in
           </button>
@@ -69,15 +80,10 @@ export const LandingPage: React.FC = () => {
       </nav>
 
       {/* Hero Section */}
-      <section className="max-w-7xl mx-auto px-6 pt-8 pb-16">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+      <section className="max-w-7xl mx-auto px-6 pt-6 pb-16">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
           {/* Hero Left Content */}
           <div className="lg:col-span-6 space-y-6">
-            <div className="inline-flex items-center gap-2 bg-ivory-200 border border-ivory-400 px-3.5 py-1.5 rounded-full text-xs font-semibold text-dark-800 shadow-soft">
-              <span className="w-2 h-2 rounded-full bg-brand-600 animate-pulse"></span>
-              <span>Built on Base Testnet</span>
-            </div>
-
             <h1 className="text-4xl sm:text-6xl font-black text-dark-900 tracking-tight leading-[1.08]">
               Save together.<br />
               Make your <br />
@@ -88,7 +94,7 @@ export const LandingPage: React.FC = () => {
               Create trusted savings circles with friends, family, or your community. Simple. Transparent. Secure.
             </p>
 
-            {/* CTAs */}
+            {/* Action Buttons */}
             <div className="flex flex-wrap items-center gap-4 pt-2">
               <button
                 onClick={handleStart}
@@ -97,13 +103,13 @@ export const LandingPage: React.FC = () => {
                 <span>Start Saving</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
-              <a
-                href="#how-it-works"
-                className="bg-ivory-200 hover:bg-ivory-300 border border-ivory-400 text-dark-900 font-bold text-xs px-6 py-3.5 rounded-full transition-colors flex items-center gap-2"
+              <button
+                onClick={() => setShowVideoModal(true)}
+                className="bg-[#F0EDE6] hover:bg-ivory-300 border border-ivory-400 text-dark-900 font-bold text-xs px-6 py-3.5 rounded-full transition-colors flex items-center gap-2"
               >
                 <Play className="w-3.5 h-3.5 fill-current text-dark-900" />
                 <span>See How It Works</span>
-              </a>
+              </button>
             </div>
 
             {/* Social Proof */}
@@ -129,74 +135,108 @@ export const LandingPage: React.FC = () => {
             </div>
           </div>
 
-          {/* Hero Right Visual Vault & Live Dashboard Card */}
-          <div className="lg:col-span-6 relative">
-            <div className="bg-ivory-200 border border-ivory-400 rounded-3xl p-6 shadow-modal space-y-5">
+          {/* Hero Right Visual Vault & Live Interactive Dashboard Card (Image 2 Match) */}
+          <div className="lg:col-span-6">
+            <div className="bg-white border border-ivory-400 rounded-3xl p-6 shadow-modal space-y-5">
               {/* Dashboard Preview Header */}
               <div className="flex items-center justify-between border-b border-ivory-400 pb-3">
                 <div className="flex items-center gap-2">
                   <img src="/logo.svg" alt="DreamSave" className="h-6 w-auto" />
+                  <span className="text-xs font-mono text-gray-500">app.dreamsave.io</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="text-[11px] font-bold text-dark-900">Good morning, Zohab 👋</span>
+                  <span className="text-xs font-bold text-dark-900">Good morning, Zohab 👋</span>
                 </div>
               </div>
 
-              {/* Stats Row */}
+              {/* Stats Metrics Row */}
               <div className="grid grid-cols-4 gap-2 text-xs">
-                <div className="bg-white p-2.5 rounded-xl border border-ivory-400">
+                <div className="bg-[#FAF8F5] p-3 rounded-2xl border border-ivory-400">
                   <span className="text-[10px] text-gray-500 block">Total Savings</span>
-                  <strong className="text-dark-900 font-black text-xs font-mono">2,450.00 USDC</strong>
+                  <strong className="text-dark-900 font-black text-xs font-mono">2,450.00 <span className="text-[9px] text-gray-500">USDC</span></strong>
                 </div>
-                <div className="bg-white p-2.5 rounded-xl border border-ivory-400">
-                  <span className="text-[10px] text-gray-500 block">Upcoming</span>
-                  <strong className="text-brand-600 font-black text-xs font-mono">150.00 USDC</strong>
+
+                <div className="bg-[#FAF8F5] p-3 rounded-2xl border border-ivory-400">
+                  <span className="text-[10px] text-gray-500 block">Upcoming Contribution</span>
+                  <div className="text-xs font-black text-brand-600 font-mono">150.00 <span className="text-[9px]">USDC</span></div>
+                  <button
+                    onClick={() => setShowPayModal(true)}
+                    className="mt-1 bg-dark-900 text-white font-bold text-[10px] px-2 py-0.5 rounded-md hover:bg-black w-full"
+                  >
+                    Pay Now
+                  </button>
                 </div>
-                <div className="bg-white p-2.5 rounded-xl border border-ivory-400">
-                  <span className="text-[10px] text-gray-500 block">Active</span>
+
+                <div className="bg-[#FAF8F5] p-3 rounded-2xl border border-ivory-400">
+                  <span className="text-[10px] text-gray-500 block">Active Circles</span>
                   <strong className="text-dark-900 font-black text-xs font-mono">3</strong>
                 </div>
-                <div className="bg-white p-2.5 rounded-xl border border-ivory-400">
-                  <span className="text-[10px] text-gray-500 block">Completed</span>
+
+                <div className="bg-[#FAF8F5] p-3 rounded-2xl border border-ivory-400">
+                  <span className="text-[10px] text-gray-500 block">Completed Circles</span>
                   <strong className="text-dark-900 font-black text-xs font-mono">12</strong>
                 </div>
               </div>
 
-              {/* Your Savings Circles Cards */}
+              {/* Your Savings Circles List Cards */}
               <div className="space-y-2.5">
-                <span className="text-xs font-bold text-dark-900 block">Your Savings Circles</span>
+                <div className="flex justify-between items-center text-xs">
+                  <span className="font-bold text-dark-900">Your Savings Circles</span>
+                  <button onClick={() => navigate('/circles')} className="text-brand-700 font-bold hover:underline">View All</button>
+                </div>
 
-                <div className="bg-white p-3 rounded-2xl border border-ivory-400 flex items-center justify-between shadow-soft">
+                {/* Friends Circle */}
+                <div
+                  onClick={() => navigate('/circle/circle-1')}
+                  className="bg-[#FAF8F5] p-3.5 rounded-2xl border border-ivory-400 flex items-center justify-between shadow-soft hover:border-brand-300 cursor-pointer transition-colors"
+                >
                   <div>
                     <h4 className="font-extrabold text-xs text-dark-900">Friends Circle</h4>
                     <p className="text-[10px] text-gray-500">Round 4 of 12 • $1,200.00 USDC Pool</p>
                   </div>
                   <div className="flex items-center gap-3">
-                    <div className="w-9 h-9 rounded-full bg-brand-50 border border-brand-200 text-brand-700 font-bold text-xs flex items-center justify-center font-mono">
+                    <span className="bg-emerald-100 text-emerald-800 text-[10px] font-bold px-2 py-0.5 rounded-full border border-emerald-300">
+                      Healthy
+                    </span>
+                    <div className="w-9 h-9 rounded-full bg-brand-600 text-white font-black text-xs flex items-center justify-center font-mono shadow-soft">
                       75%
                     </div>
                   </div>
                 </div>
 
-                <div className="bg-white p-3 rounded-2xl border border-ivory-400 flex items-center justify-between shadow-soft">
+                {/* Family Savings */}
+                <div
+                  onClick={() => navigate('/circle/circle-2')}
+                  className="bg-[#FAF8F5] p-3.5 rounded-2xl border border-ivory-400 flex items-center justify-between shadow-soft hover:border-brand-300 cursor-pointer transition-colors"
+                >
                   <div>
                     <h4 className="font-extrabold text-xs text-dark-900">Family Savings</h4>
                     <p className="text-[10px] text-gray-500">Round 2 of 10 • $800.00 USDC Pool</p>
                   </div>
                   <div className="flex items-center gap-3">
-                    <div className="w-9 h-9 rounded-full bg-ivory-200 border border-ivory-400 text-dark-800 font-bold text-xs flex items-center justify-center font-mono">
+                    <span className="bg-emerald-100 text-emerald-800 text-[10px] font-bold px-2 py-0.5 rounded-full border border-emerald-300">
+                      Healthy
+                    </span>
+                    <div className="w-9 h-9 rounded-full bg-ivory-200 border border-ivory-400 text-dark-900 font-black text-xs flex items-center justify-center font-mono">
                       40%
                     </div>
                   </div>
                 </div>
 
-                <div className="bg-white p-3 rounded-2xl border border-ivory-400 flex items-center justify-between shadow-soft">
+                {/* Bike Fund */}
+                <div
+                  onClick={() => navigate('/circle/circle-1')}
+                  className="bg-[#FAF8F5] p-3.5 rounded-2xl border border-ivory-400 flex items-center justify-between shadow-soft hover:border-brand-300 cursor-pointer transition-colors"
+                >
                   <div>
                     <h4 className="font-extrabold text-xs text-dark-900">Bike Fund</h4>
                     <p className="text-[10px] text-gray-500">Round 1 of 5 • $400.00 USDC Pool</p>
                   </div>
                   <div className="flex items-center gap-3">
-                    <div className="w-9 h-9 rounded-full bg-ivory-200 border border-ivory-400 text-dark-800 font-bold text-xs flex items-center justify-center font-mono">
+                    <span className="bg-amber-100 text-amber-800 text-[10px] font-bold px-2 py-0.5 rounded-full border border-amber-300">
+                      Needs Attention
+                    </span>
+                    <div className="w-9 h-9 rounded-full bg-ivory-200 border border-ivory-400 text-dark-900 font-black text-xs flex items-center justify-center font-mono">
                       20%
                     </div>
                   </div>
@@ -207,11 +247,11 @@ export const LandingPage: React.FC = () => {
         </div>
       </section>
 
-      {/* HOW IT WORKS Section */}
+      {/* HOW IT WORKS & My Dreams Section */}
       <section id="how-it-works" className="max-w-7xl mx-auto px-6 py-16 border-t border-ivory-400">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
           {/* Left 4 Steps Grid */}
-          <div className="lg:col-span-7 space-y-8">
+          <div className="lg:col-span-6 space-y-8">
             <div>
               <span className="text-[11px] font-extrabold text-brand-600 uppercase tracking-widest block mb-1">HOW IT WORKS</span>
               <h2 className="text-3xl font-black text-dark-900 tracking-tight">Saving together is simple</h2>
@@ -219,7 +259,7 @@ export const LandingPage: React.FC = () => {
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-              <div className="bg-ivory-200 border border-ivory-400 p-5 rounded-2xl space-y-2">
+              <div className="bg-white border border-ivory-400 p-5 rounded-2xl space-y-2 shadow-soft">
                 <div className="w-8 h-8 bg-brand-100 text-brand-700 rounded-xl flex items-center justify-center font-bold">
                   <Users className="w-4 h-4" />
                 </div>
@@ -230,7 +270,7 @@ export const LandingPage: React.FC = () => {
                 </p>
               </div>
 
-              <div className="bg-ivory-200 border border-ivory-400 p-5 rounded-2xl space-y-2">
+              <div className="bg-white border border-ivory-400 p-5 rounded-2xl space-y-2 shadow-soft">
                 <div className="w-8 h-8 bg-brand-100 text-brand-700 rounded-xl flex items-center justify-center font-bold">
                   <Send className="w-4 h-4" />
                 </div>
@@ -241,7 +281,7 @@ export const LandingPage: React.FC = () => {
                 </p>
               </div>
 
-              <div className="bg-ivory-200 border border-ivory-400 p-5 rounded-2xl space-y-2">
+              <div className="bg-white border border-ivory-400 p-5 rounded-2xl space-y-2 shadow-soft">
                 <div className="w-8 h-8 bg-brand-100 text-brand-700 rounded-xl flex items-center justify-center font-bold">
                   <DollarSign className="w-4 h-4" />
                 </div>
@@ -252,7 +292,7 @@ export const LandingPage: React.FC = () => {
                 </p>
               </div>
 
-              <div className="bg-ivory-200 border border-ivory-400 p-5 rounded-2xl space-y-2">
+              <div className="bg-white border border-ivory-400 p-5 rounded-2xl space-y-2 shadow-soft">
                 <div className="w-8 h-8 bg-brand-100 text-brand-700 rounded-xl flex items-center justify-center font-bold">
                   <Gift className="w-4 h-4" />
                 </div>
@@ -265,17 +305,17 @@ export const LandingPage: React.FC = () => {
             </div>
           </div>
 
-          {/* Right My Dreams Preview Card */}
-          <div className="lg:col-span-5 space-y-4">
+          {/* Middle My Dreams Card */}
+          <div className="lg:col-span-3 space-y-4">
             <div className="flex items-center justify-between">
               <h3 className="font-extrabold text-base text-dark-900">My Dreams</h3>
-              <span className="text-xs font-bold text-brand-700">View all</span>
+              <button onClick={() => navigate('/dreams')} className="text-xs font-bold text-brand-700 hover:underline">View all</button>
             </div>
 
             <div className="space-y-3">
               <div className="bg-white border border-ivory-400 p-4 rounded-2xl shadow-soft space-y-2">
                 <div className="flex items-center justify-between text-xs">
-                  <div className="flex items-center gap-2.5">
+                  <div className="flex items-center gap-2">
                     <Laptop className="w-4 h-4 text-brand-600" />
                     <span className="font-bold text-dark-900">New Laptop</span>
                   </div>
@@ -289,7 +329,7 @@ export const LandingPage: React.FC = () => {
 
               <div className="bg-white border border-ivory-400 p-4 rounded-2xl shadow-soft space-y-2">
                 <div className="flex items-center justify-between text-xs">
-                  <div className="flex items-center gap-2.5">
+                  <div className="flex items-center gap-2">
                     <Plane className="w-4 h-4 text-blue-600" />
                     <span className="font-bold text-dark-900">Travel Fund</span>
                   </div>
@@ -303,7 +343,7 @@ export const LandingPage: React.FC = () => {
 
               <div className="bg-white border border-ivory-400 p-4 rounded-2xl shadow-soft space-y-2">
                 <div className="flex items-center justify-between text-xs">
-                  <div className="flex items-center gap-2.5">
+                  <div className="flex items-center gap-2">
                     <Shield className="w-4 h-4 text-emerald-600" />
                     <span className="font-bold text-dark-900">Emergency Fund</span>
                   </div>
@@ -313,6 +353,49 @@ export const LandingPage: React.FC = () => {
                   <div className="bg-brand-600 h-full rounded-full w-[35%]"></div>
                 </div>
                 <div className="text-[10px] text-gray-500 font-bold text-right">35%</div>
+              </div>
+            </div>
+          </div>
+
+          {/* Right Mobile Smartphone Device Mockup (Matching Image 2) */}
+          <div className="lg:col-span-3 flex justify-center">
+            <div className="w-64 bg-dark-900 p-3 rounded-[36px] shadow-modal border-4 border-dark-800 space-y-3">
+              {/* Smartphone Notch & Display */}
+              <div className="bg-[#FAF8F5] rounded-[28px] p-3 text-dark-900 space-y-3">
+                <div className="flex justify-between items-center text-[10px] font-bold text-gray-600 pt-1">
+                  <span>9:41</span>
+                  <span>Base Testnet</span>
+                </div>
+
+                <div>
+                  <h5 className="font-extrabold text-xs">Good morning, Zohab 👋</h5>
+                </div>
+
+                <div className="bg-white p-3 rounded-2xl border border-ivory-400 space-y-1">
+                  <span className="text-[9px] text-gray-500">Total Savings</span>
+                  <div className="text-base font-black font-mono">2,450.00 USDC</div>
+                  <span className="text-[9px] text-emerald-600 font-bold">↑ 12.5% from last month</span>
+                </div>
+
+                <div className="bg-white p-3 rounded-2xl border border-ivory-400 space-y-2">
+                  <span className="text-[9px] text-gray-500">Upcoming Contribution</span>
+                  <div className="text-xs font-black font-mono">150.00 USDC</div>
+                  <button
+                    onClick={() => setShowPayModal(true)}
+                    className="w-full bg-brand-600 text-white font-bold text-[10px] py-1.5 rounded-xl shadow-card"
+                  >
+                    Pay Now
+                  </button>
+                </div>
+
+                {/* Mobile Bottom Navigation Bar */}
+                <div className="bg-white border-t border-ivory-400 p-2 rounded-2xl flex items-center justify-around text-[9px] font-bold text-gray-500">
+                  <span className="text-brand-600">Home</span>
+                  <span>Circles</span>
+                  <span className="bg-brand-600 text-white p-1.5 rounded-full">+</span>
+                  <span>Dreams</span>
+                  <span>Wallet</span>
+                </div>
               </div>
             </div>
           </div>
@@ -326,55 +409,86 @@ export const LandingPage: React.FC = () => {
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
-          <div className="bg-ivory-200 border border-ivory-400 p-5 rounded-2xl space-y-2">
+          <div className="bg-white border border-ivory-400 p-5 rounded-2xl space-y-2 shadow-soft">
             <span className="font-bold text-dark-900 block text-sm">Transparent</span>
             <p className="text-gray-600 leading-relaxed text-[11px]">All contributions and payouts are recorded on-chain.</p>
           </div>
 
-          <div className="bg-ivory-200 border border-ivory-400 p-5 rounded-2xl space-y-2">
+          <div className="bg-white border border-ivory-400 p-5 rounded-2xl space-y-2 shadow-soft">
             <span className="font-bold text-dark-900 block text-sm">Secure</span>
             <p className="text-gray-600 leading-relaxed text-[11px]">Smart contracts handle everything. No manual intervention.</p>
           </div>
 
-          <div className="bg-ivory-200 border border-ivory-400 p-5 rounded-2xl space-y-2">
+          <div className="bg-white border border-ivory-400 p-5 rounded-2xl space-y-2 shadow-soft">
             <span className="font-bold text-dark-900 block text-sm">Automated</span>
             <p className="text-gray-600 leading-relaxed text-[11px]">Payments are released automatically on the circle schedule.</p>
           </div>
 
-          <div className="bg-ivory-200 border border-ivory-400 p-5 rounded-2xl space-y-2">
+          <div className="bg-white border border-ivory-400 p-5 rounded-2xl space-y-2 shadow-soft">
             <span className="font-bold text-dark-900 block text-sm">Verifiable</span>
-            <p className="text-gray-600 leading-relaxed text-[11px]">Every transaction is verifiable on Base Testnet.</p>
+            <p className="text-gray-600 leading-relaxed text-[11px]">Every transaction is verifiable on Base Sepolia and Arc Testnet explorers.</p>
           </div>
         </div>
 
-        {/* Built on BASE Banner */}
-        <div className="bg-ivory-200 border border-ivory-400 rounded-3xl p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div>
-            <span className="text-xs text-gray-500 font-bold uppercase tracking-wider block">Built on</span>
-            <div className="text-xl font-black text-dark-900 flex items-center gap-2 mt-0.5">
-              <span className="w-3 h-3 rounded-full bg-blue-600"></span>
-              BASE TESTNET
+        {/* Built on BASE + Arc Banner */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          {/* Base Sepolia */}
+          <div className="bg-white border border-ivory-400 rounded-3xl p-6 flex flex-col justify-between gap-4 shadow-soft">
+            <div>
+              <span className="text-xs text-gray-500 font-bold uppercase tracking-wider block">Built on</span>
+              <div className="text-xl font-black text-dark-900 flex items-center gap-2 mt-0.5">
+                <span className="w-3.5 h-3.5 rounded-full bg-[#0052FF]"></span>
+                BASE SEPOLIA
+              </div>
+              <p className="text-xs text-gray-600 mt-1">
+                Base is the #1 Ethereum Layer 2, incubated by Coinbase — fast, secure, and low-cost.
+              </p>
             </div>
-            <p className="text-xs text-gray-600 mt-1">
-              DreamSave is built on Base Testnet for fast, secure, and low-cost transactions.
-            </p>
+            <div className="flex items-center gap-2">
+              <a href="https://sepolia.basescan.org" target="_blank" rel="noopener noreferrer"
+                className="bg-[#FAF8F5] border border-ivory-400 text-dark-900 font-bold text-xs px-3.5 py-2 rounded-xl hover:bg-ivory-200 transition-colors flex items-center gap-1">
+                Explorer <ExternalLink className="w-3 h-3" />
+              </a>
+              <a href="https://docs.base.org/get-started/base" target="_blank" rel="noopener noreferrer"
+                className="bg-[#FAF8F5] border border-ivory-400 text-dark-900 font-bold text-xs px-3.5 py-2 rounded-xl hover:bg-ivory-200 transition-colors flex items-center gap-1">
+                Docs <ExternalLink className="w-3 h-3" />
+              </a>
+            </div>
           </div>
 
-          <a
-            href="https://sepolia.basescan.org"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="bg-white border border-ivory-400 text-dark-900 font-bold text-xs px-5 py-2.5 rounded-xl hover:bg-ivory-100 transition-colors flex items-center gap-1.5"
-          >
-            <span>Explore Base Testnet</span>
-            <ExternalLink className="w-3.5 h-3.5" />
-          </a>
+          {/* Arc Testnet */}
+          <div className="bg-white border border-ivory-400 rounded-3xl p-6 flex flex-col justify-between gap-4 shadow-soft">
+            <div>
+              <span className="text-xs text-gray-500 font-bold uppercase tracking-wider block">Also Built on</span>
+              <div className="text-xl font-black text-dark-900 flex items-center gap-2 mt-0.5">
+                <span className="w-3.5 h-3.5 rounded-full bg-[#3E74BB]"></span>
+                ARC TESTNET
+              </div>
+              <p className="text-xs text-gray-600 mt-1">
+                Arc Network provides onchain finance with stablecoins — EVM-compatible with Circle USDC.
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
+              <a href="https://testnet.arcscan.app" target="_blank" rel="noopener noreferrer"
+                className="bg-[#FAF8F5] border border-ivory-400 text-dark-900 font-bold text-xs px-3.5 py-2 rounded-xl hover:bg-ivory-200 transition-colors flex items-center gap-1">
+                ArcScan <ExternalLink className="w-3 h-3" />
+              </a>
+              <a href="https://docs.arc.io" target="_blank" rel="noopener noreferrer"
+                className="bg-[#FAF8F5] border border-ivory-400 text-dark-900 font-bold text-xs px-3.5 py-2 rounded-xl hover:bg-ivory-200 transition-colors flex items-center gap-1">
+                Docs <ExternalLink className="w-3 h-3" />
+              </a>
+              <a href="https://faucet.circle.com" target="_blank" rel="noopener noreferrer"
+                className="bg-[#FAF8F5] border border-ivory-400 text-dark-900 font-bold text-xs px-3.5 py-2 rounded-xl hover:bg-ivory-200 transition-colors flex items-center gap-1">
+                Faucet <ExternalLink className="w-3 h-3" />
+              </a>
+            </div>
+          </div>
         </div>
       </section>
 
       {/* Dark Footer CTA Banner matching Image 2 */}
       <section className="max-w-7xl mx-auto px-6 pb-16">
-        <div className="bg-dark-900 text-white rounded-3xl p-8 sm:p-12 space-y-6 relative overflow-hidden">
+        <div className="bg-[#0C0C0E] text-white rounded-3xl p-8 sm:p-12 space-y-6 relative overflow-hidden">
           <div className="max-w-xl space-y-4 relative z-10">
             <h2 className="text-3xl sm:text-4xl font-black tracking-tight leading-tight">
               Ready to start your savings journey?
@@ -385,7 +499,7 @@ export const LandingPage: React.FC = () => {
 
             <div className="pt-2">
               <button
-                onClick={handleStart}
+                onClick={() => navigate('/create-circle')}
                 className="bg-brand-600 hover:bg-brand-700 text-white font-extrabold text-xs px-8 py-4 rounded-full shadow-card transition-all flex items-center gap-2"
               >
                 <span>Create Your First Circle</span>
@@ -412,7 +526,19 @@ export const LandingPage: React.FC = () => {
         </div>
       </footer>
 
+      {/* Interactive Modals */}
       <AuthModal isOpen={showAuthModal} onClose={() => setShowAuthModal(false)} />
+      <AboutModal isOpen={showAboutModal} onClose={() => setShowAboutModal(false)} />
+      <SecurityModal isOpen={showSecurityModal} onClose={() => setShowSecurityModal(false)} />
+      <PricingModal isOpen={showPricingModal} onClose={() => setShowPricingModal(false)} />
+      <VideoDemoModal isOpen={showVideoModal} onClose={() => setShowVideoModal(false)} />
+      {sampleCircle && (
+        <TrustConfirmationModal
+          isOpen={showPayModal}
+          onClose={() => setShowPayModal(false)}
+          circle={sampleCircle}
+        />
+      )}
     </div>
   );
 };
